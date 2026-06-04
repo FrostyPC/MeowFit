@@ -1,0 +1,85 @@
+# Meow Fit — PWA
+
+A gamified, installable workout **Progressive Web App**. Complete cat quests, earn
+XP and fish, level up, unlock companions, and **design your own custom cat art** —
+all offline-capable and deployable to Vercel with no build step.
+
+This is a from-scratch web rebuild of the original Expo/React Native app. It shares
+the same game design (themes, companions, quests, achievements, XP/level/fish math)
+but runs as a dependency-free static site using vanilla ES modules + SVG art.
+
+## Features
+
+- **Custom art system**
+  - Built-in companions are drawn as parametric, themeable SVG (no image assets).
+  - **Companion Studio** — design your own cat: fur, eyes, pattern (plain / tabby /
+    tiger / spots / mane) and accessories (headband, crown, scarf, glasses, bow),
+    with a live preview.
+  - **Upload your own art** — use any image as a companion avatar (stored locally).
+- **Gamification** — XP, levels, fish currency, daily streaks, and 8 achievements.
+- **Quest Giver** — generate a multi-day plan from a written goal (focus / days /
+  intensity), plus rerollable daily quests and a paste-to-import workout parser.
+- **Active session** — tap-to-log set tracker with a built-in rest timer.
+- **5 themes**, instant switch, persisted locally.
+- **Data ownership** — export / import your save as JSON; everything lives in
+  `localStorage` on your device.
+- **PWA** — installable, full-screen standalone, offline-first via a service worker.
+
+## Run locally
+
+It's a static site — serve the `pwa/` folder with any static server:
+
+```bash
+# from the repo root
+npx serve pwa
+# or
+python3 -m http.server 8080 --directory pwa
+```
+
+Then open the printed URL. A service worker requires `http://localhost` or HTTPS
+(it will not register from a `file://` URL).
+
+## Deploy to Vercel
+
+**Option A — deploy the repo as-is (recommended, zero config).**
+The repo root `vercel.json` already points Vercel at this folder:
+
+1. Import the GitHub repo into Vercel.
+2. Framework Preset: **Other** (auto-detected from `vercel.json`).
+3. Deploy. `vercel.json` sets `outputDirectory: pwa` and skips install/build, so
+   Vercel just publishes the static PWA.
+
+**Option B — set the project Root Directory to `pwa`.**
+In Vercel → Project → Settings → **Root Directory** = `pwa`. Vercel will serve the
+folder as a static site automatically (the local `pwa/vercel.json` adds the
+recommended caching/headers).
+
+After deploying, open the site on a phone and choose **Add to Home Screen** to
+install it like a native app.
+
+## Project structure
+
+```
+pwa/
+  index.html                 app shell
+  styles.css                 theme-driven styles (CSS variables)
+  manifest.webmanifest       PWA manifest
+  sw.js                      offline service worker
+  vercel.json                headers for the "root = pwa" deploy option
+  js/
+    data.js                  game data + formulas (themes, cats, quests, …)
+    store.js                 reactive state + localStorage persistence
+    art.js                   SVG cat/logo/medal renderer (the custom-art engine)
+    ui.js                    screens, Companion Studio, builder, events
+    app.js                   bootstrap + service worker registration
+  icons/                     generated PNG/SVG app icons
+  tools/gen-icons.js         regenerates the PNG icons (node, no deps)
+```
+
+## Regenerating icons
+
+The PNG icons are produced from pure math (no image libraries):
+
+```bash
+node pwa/tools/gen-icons.js
+```

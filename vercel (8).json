@@ -1,0 +1,441 @@
+// Meow Fit — game data & formulas (ported from the original Expo app).
+// Pure data + pure functions. No DOM here.
+
+export const APP = {
+  name: "Meow Fit",
+  version: "4.0.0",
+  tagline: "Quest. Train. Level up your cat.",
+};
+
+/* ---------------------------------------------------------------- themes -- */
+
+export const THEMES = [
+  {
+    id: "midnight", name: "Midnight Pulse",
+    vibe: "Sharp dark mode with coral and aqua energy.",
+    bg: "#10131A", panel: "#181D27", panel2: "#202737", nav: "#0B0F17",
+    border: "#313A4D", text: "#FFF7ED", muted: "#A8B0C2",
+    accent: "#FF7A90", accent2: "#48D6C8", gold: "#F8C84E",
+    red: "#EF5B72", green: "#5DDB8F", buttonText: "#FFFFFF",
+  },
+  {
+    id: "rose", name: "Rose Circuit",
+    vibe: "Warm, sporty, and bright without going sugary.",
+    bg: "#171018", panel: "#241926", panel2: "#332239", nav: "#110B13",
+    border: "#4B334F", text: "#FFF4F8", muted: "#CDB8D2",
+    accent: "#FF5C8A", accent2: "#7DE2D1", gold: "#FFD166",
+    red: "#F04465", green: "#67E8A5", buttonText: "#FFFFFF",
+  },
+  {
+    id: "steel", name: "Emerald Steel",
+    vibe: "Clean gym-tech look with confident green highlights.",
+    bg: "#0D1514", panel: "#15201F", panel2: "#1D2B2A", nav: "#08100F",
+    border: "#2F4441", text: "#F2FFF9", muted: "#A7BDB8",
+    accent: "#2DD4BF", accent2: "#A3E635", gold: "#FACC15",
+    red: "#F87171", green: "#4ADE80", buttonText: "#06211E",
+  },
+  {
+    id: "ember", name: "Solar Ember",
+    vibe: "Bold orange, deep charcoal, and golden rewards.",
+    bg: "#15120E", panel: "#221D17", panel2: "#302820", nav: "#0F0C09",
+    border: "#4A3D31", text: "#FFF7ED", muted: "#C4B5A5",
+    accent: "#F97316", accent2: "#38BDF8", gold: "#FBBF24",
+    red: "#EF4444", green: "#22C55E", buttonText: "#FFFFFF",
+  },
+  {
+    id: "daybreak", name: "Daybreak Pop",
+    vibe: "Light, playful, and crisp for daytime tracking.",
+    bg: "#F1F5FA", panel: "#FFFFFF", panel2: "#E7EFF8", nav: "#FFFFFF",
+    border: "#C8D4E2", text: "#132033", muted: "#5D6B7A",
+    accent: "#2563EB", accent2: "#E11D6F", gold: "#D97706",
+    red: "#DC2626", green: "#16A34A", buttonText: "#FFFFFF",
+  },
+];
+
+export const DEFAULT_THEME_ID = "midnight";
+
+export function getTheme(id) {
+  return THEMES.find((t) => t.id === id) || THEMES[0];
+}
+
+/* ------------------------------------------------------------ companions -- */
+// `art` describes how the parametric SVG cat is drawn (see art.js).
+
+export const CATS = [
+  {
+    id: "kitten", name: "Pocket Kitten", level: 1, cost: 0,
+    perk: "Starter buddy",
+    art: { fur: "#B4BCC9", furShade: "#97A1B1", ear: "#F4B4C6", eye: "#23262E",
+           nose: "#EF8FA6", pattern: "plain", accessory: "none" },
+  },
+  {
+    id: "tabby", name: "Gym Tabby", level: 5, cost: 25,
+    perk: "Cute confidence",
+    art: { fur: "#EBA653", furShade: "#CF8434", ear: "#F6C99E", eye: "#2A2018",
+           nose: "#DD7350", pattern: "tabby", stripe: "#BE6F26", accessory: "headband" },
+  },
+  {
+    id: "tiger", name: "Tiny Tiger", level: 10, cost: 75,
+    perk: "Big set energy",
+    art: { fur: "#F3942C", furShade: "#D2761D", ear: "#FBD2A6", eye: "#241910",
+           nose: "#CE5C39", pattern: "tiger", stripe: "#241F1B", accessory: "none" },
+  },
+  {
+    id: "lion", name: "Lift Lion", level: 20, cost: 160,
+    perk: "Final boss form",
+    art: { fur: "#F4C95B", furShade: "#D69E38", ear: "#F1DCA0", eye: "#3A2A12",
+           nose: "#C46A3C", pattern: "mane", mane: "#CC8A33", maneShade: "#A96B22", accessory: "crown" },
+  },
+  {
+    id: "panther", name: "Night Panther", level: 25, cost: 220,
+    perk: "Stealth mode focus",
+    art: { fur: "#2C2D38", furShade: "#1B1C24", ear: "#574765", eye: "#5FE3C4",
+           nose: "#8A7C97", pattern: "plain", glow: "#5FE3C4", accessory: "none" },
+  },
+  {
+    id: "snowcat", name: "Snow Cat", level: 30, cost: 300,
+    perk: "Cool under pressure",
+    art: { fur: "#EFF4FA", furShade: "#CFE0EF", ear: "#BFE2F4", eye: "#3A82B8",
+           nose: "#E4A7C2", pattern: "spots", spot: "#D8ECF8", accessory: "scarf" },
+  },
+  {
+    id: "cosmic", name: "Cosmic Cat", level: 40, cost: 500,
+    perk: "Legendary aura",
+    art: { fur: "#6E57C9", furShade: "#4C3C97", ear: "#B79CF2", eye: "#FFE08A",
+           nose: "#E9C0FF", pattern: "plain", glow: "#B79CF2", sparkle: true, accessory: "none" },
+  },
+];
+
+export function getCat(id, custom = []) {
+  return [...CATS, ...(custom || [])].find((c) => c.id === id) || CATS[0];
+}
+
+/* ------------------------------------------------- custom-art definitions -- */
+
+export const FUR_SWATCHES = [
+  "#B4BCC9", "#EBA653", "#F3942C", "#F4C95B", "#2C2D38",
+  "#EFF4FA", "#6E57C9", "#7AC0D8", "#E2738B", "#8FCB6B", "#C9C9C9", "#3A3F52",
+];
+export const EYE_SWATCHES = ["#23262E", "#5FE3C4", "#3A82B8", "#FFE08A", "#7CFF6B", "#FF7A90"];
+export const PATTERNS = [
+  { id: "plain", label: "Plain" },
+  { id: "tabby", label: "Tabby" },
+  { id: "tiger", label: "Tiger" },
+  { id: "spots", label: "Spots" },
+  { id: "mane", label: "Mane" },
+];
+export const ACCESSORIES = [
+  { id: "none", label: "None" },
+  { id: "headband", label: "Headband" },
+  { id: "crown", label: "Crown" },
+  { id: "scarf", label: "Scarf" },
+  { id: "glasses", label: "Glasses" },
+  { id: "bow", label: "Bow" },
+];
+
+/* --------------------------------------------------------------- workouts -- */
+
+export const STARTER_WORKOUTS = [
+  {
+    id: "w1", name: "Kitten Push Day",
+    exercises: [
+      { name: "Bench Press", targetSets: 4, targetReps: "8-10" },
+      { name: "Shoulder Press", targetSets: 3, targetReps: "8-12" },
+      { name: "Tricep Pushdown", targetSets: 3, targetReps: "10-15" },
+    ],
+  },
+  {
+    id: "w2", name: "Pounce Legs",
+    exercises: [
+      { name: "Squat", targetSets: 4, targetReps: "6-10" },
+      { name: "Romanian Deadlift", targetSets: 3, targetReps: "8-12" },
+      { name: "Calf Raise", targetSets: 4, targetReps: "12-20" },
+    ],
+  },
+];
+
+/* ----------------------------------------------------------------- quests -- */
+
+export const QUEST_TYPES = [
+  { id: "easy", label: "Easy", tagline: "Low pressure, quick win.", xpBonus: 15, fishBonus: 1 },
+  { id: "medium", label: "Medium", tagline: "Solid work, better rewards.", xpBonus: 35, fishBonus: 2 },
+  { id: "hard", label: "Hard", tagline: "Big effort, big XP.", xpBonus: 70, fishBonus: 4 },
+];
+
+export const QUEST_POOLS = {
+  easy: [
+    { title: "Paw Print Primer", theme: "Upper body starter",
+      exercises: [["Incline push-ups", 2, "8-12"], ["Chair dips", 2, "8-10"], ["Plank shoulder taps", 2, "12 total taps"]] },
+    { title: "Kitten Core", theme: "Quick core and mobility",
+      exercises: [["Dead bugs", 2, "8 each"], ["Glute bridges", 2, "12-15"], ["Cat-cow", 2, "10 reps"]] },
+  ],
+  medium: [
+    { title: "Tabby Tempo", theme: "Balanced full body",
+      exercises: [["Push-ups", 3, "8-15"], ["Split squats", 3, "10 each"], ["Backpack rows", 3, "10-12"], ["Mountain climbers", 3, "30 sec"]] },
+    { title: "Whisker Circuit", theme: "Strength endurance",
+      exercises: [["Squats", 3, "15-20"], ["Pike push-ups", 3, "8-12"], ["Walking lunges", 3, "12 each"], ["Plank", 3, "30 sec"]] },
+  ],
+  hard: [
+    { title: "Tiger Trial", theme: "High effort strength quest",
+      exercises: [["Push-ups", 5, "10-20"], ["Bulgarian split squats", 4, "10 each"], ["Chair dips", 4, "12-15"], ["Plank shoulder taps", 4, "24 total taps"], ["Finisher push-ups", 1, "max"]] },
+    { title: "Lionheart Ladder", theme: "Hard full body finisher",
+      exercises: [["Jump squats", 4, "12-15"], ["Decline push-ups", 4, "8-12"], ["Backpack rows", 4, "10-15"], ["Mountain climbers", 4, "40 sec"], ["Wall sit", 1, "max"]] },
+  ],
+};
+
+/* ------------------------------------------------------ goal plan engine -- */
+
+export const GOAL_FOCUS_OPTIONS = [
+  { id: "auto", label: "Auto", tagline: "Read the goal for me." },
+  { id: "strength", label: "Strength", tagline: "Compound lifts, steady progress." },
+  { id: "muscle", label: "Muscle", tagline: "Higher volume, controlled reps." },
+  { id: "conditioning", label: "Conditioning", tagline: "Circuits, sweat, stamina." },
+  { id: "mobility", label: "Mobility", tagline: "Recovery, movement, core." },
+];
+export const GOAL_DAY_OPTIONS = [2, 3, 4, 5];
+export const GOAL_INTENSITY_OPTIONS = [
+  { id: "gentle", label: "Gentle", tagline: "Shorter sessions." },
+  { id: "balanced", label: "Balanced", tagline: "Normal training load." },
+  { id: "spicy", label: "Hard", tagline: "Extra sets and finishers." },
+];
+
+export const GOAL_TEMPLATES = {
+  strength: [
+    { title: "Strength Base", theme: "Heavy pattern practice",
+      exercises: [["Goblet squats", 4, "6-8"], ["Push-ups", 4, "8-12"], ["Backpack rows", 4, "8-12"], ["Plank", 3, "40 sec"]] },
+    { title: "Lower Power", theme: "Leg drive and control",
+      exercises: [["Split squats", 4, "8 each"], ["Romanian deadlift", 4, "8-10"], ["Calf raise", 3, "15-20"], ["Wall sit", 2, "max"]] },
+    { title: "Upper Power", theme: "Press, pull, brace",
+      exercises: [["Pike push-ups", 4, "6-10"], ["Chair dips", 3, "8-12"], ["Backpack rows", 4, "10-12"], ["Dead bugs", 3, "10 each"]] },
+  ],
+  muscle: [
+    { title: "Hypertrophy Push", theme: "Chest, shoulders, triceps",
+      exercises: [["Push-ups", 4, "10-15"], ["Incline push-ups", 3, "12-15"], ["Chair dips", 3, "10-15"], ["Plank shoulder taps", 3, "20 total taps"]] },
+    { title: "Hypertrophy Legs", theme: "Glutes, quads, calves",
+      exercises: [["Squats", 4, "12-20"], ["Walking lunges", 3, "12 each"], ["Glute bridges", 4, "15-20"], ["Calf raise", 4, "15-25"]] },
+    { title: "Back and Core", theme: "Pulling volume",
+      exercises: [["Backpack rows", 4, "12-15"], ["Reverse snow angels", 3, "12-15"], ["Dead bugs", 3, "10 each"], ["Side plank", 2, "30 sec each"]] },
+  ],
+  conditioning: [
+    { title: "Sweat Circuit", theme: "Full body intervals",
+      exercises: [["Mountain climbers", 4, "30 sec"], ["Jump squats", 3, "12-15"], ["Push-ups", 3, "8-12"], ["Plank", 3, "30 sec"]] },
+    { title: "Engine Builder", theme: "Stamina and pacing",
+      exercises: [["Walking lunges", 4, "12 each"], ["Squats", 4, "15-20"], ["High knees", 3, "30 sec"], ["Wall sit", 2, "max"]] },
+    { title: "Core Cardio", theme: "Fast core work",
+      exercises: [["Plank shoulder taps", 4, "24 total taps"], ["Dead bugs", 3, "12 each"], ["Mountain climbers", 4, "35 sec"], ["Glute bridges", 3, "15-20"]] },
+  ],
+  mobility: [
+    { title: "Reset Flow", theme: "Mobility and recovery",
+      exercises: [["Cat-cow", 2, "10 reps"], ["World's greatest stretch", 2, "5 each"], ["Glute bridges", 3, "12-15"], ["Dead bugs", 2, "8 each"]] },
+    { title: "Core Control", theme: "Brace and balance",
+      exercises: [["Bird dogs", 3, "8 each"], ["Side plank", 2, "25 sec each"], ["Hip airplanes", 2, "6 each"], ["Light stretching", 1, "10 minutes"]] },
+    { title: "Active Recovery", theme: "Low stress movement",
+      exercises: [["Easy walk", 1, "15 minutes"], ["Hamstring stretch", 2, "30 sec each"], ["Couch stretch", 2, "30 sec each"], ["Box breathing", 1, "3 minutes"]] },
+  ],
+};
+
+/* --------------------------------------------------------- achievements -- */
+
+export const ACHIEVEMENTS = [
+  { id: "first_quest", name: "First Quest", icon: "★", description: "Finish your first workout.",
+    test: (s) => s.profile.completedWorkouts >= 1 },
+  { id: "ten_sets", name: "Set Collector", icon: "◆", description: "Log 10 total sets.",
+    test: (s) => s.profile.totalSets >= 10 },
+  { id: "streak_three", name: "Three-Day Flame", icon: "▲", description: "Build a 3 day streak.",
+    test: (s) => s.profile.bestStreak >= 3 },
+  { id: "level_five", name: "Tabby Tier", icon: "✦", description: "Reach level 5.",
+    test: (s) => getLevel(s.profile.xp) >= 5 },
+  { id: "cat_unlock", name: "Cat Collector", icon: "●", description: "Unlock a second cat.",
+    test: (s) => s.profile.unlockedCats.length >= 2 },
+  { id: "full_clear", name: "Clean Sweep", icon: "■", description: "Complete every set in a workout.",
+    test: (s) => (s.history || []).some((h) => h.setsDone >= h.setsTarget) },
+  { id: "level_ten", name: "Tiger Form", icon: "✷", description: "Reach level 10.",
+    test: (s) => getLevel(s.profile.xp) >= 10 },
+  { id: "artist", name: "Cat Artist", icon: "✎", description: "Design a custom companion.",
+    test: (s) => (s.customCats || []).length >= 1 },
+];
+
+/* -------------------------------------------------------------- formulas -- */
+
+export function xpForLevel(level) {
+  return Math.max(0, (level - 1) * 100 + Math.max(0, level - 2) * 25);
+}
+
+export function getLevel(xp) {
+  let level = 1;
+  while (xp >= xpForLevel(level + 1)) level += 1;
+  return level;
+}
+
+export function levelProgress(xp) {
+  const level = getLevel(xp);
+  const base = xpForLevel(level);
+  const next = xpForLevel(level + 1);
+  const into = xp - base;
+  const span = Math.max(1, next - base);
+  return { level, into, span, percent: Math.min(100, Math.round((into / span) * 100)), next };
+}
+
+export function workoutSetTotal(workout) {
+  return (workout.exercises || []).reduce(
+    (sum, ex) => sum + Math.max(Number(ex.targetSets) || 0, 0), 0);
+}
+
+export function rewardPreview(workout) {
+  const targetSets = workoutSetTotal(workout);
+  const xpBonus = Number(workout.questXpBonus ?? workout.xpBonus) || 0;
+  const fishBonus = Number(workout.questFishBonus ?? workout.fishBonus) || 0;
+  return {
+    xp: 40 + targetSets * 8 + 25 + xpBonus,
+    fish: 3 + Math.floor(targetSets / 3) + 2 + fishBonus,
+    targetSets,
+  };
+}
+
+export function calcRewards(workout, setsDone, streak) {
+  const totalTarget = workoutSetTotal(workout);
+  const full = setsDone >= totalTarget && totalTarget > 0;
+  const streakBonus = Math.min(streak, 7) * 5;
+  const xp = 40 + setsDone * 8 + streakBonus + (full ? 25 : 0) +
+    (Number(workout.questXpBonus ?? workout.xpBonus) || 0);
+  const fish = 3 + Math.floor(setsDone / 3) + (full ? 2 : 0) +
+    (Number(workout.questFishBonus ?? workout.fishBonus) || 0);
+  return { xp, fish, full, totalTarget, streakBonus };
+}
+
+/* ----------------------------------------------------------- quest names -- */
+
+const PREFIX = ["Whisker", "Pounce", "Claw", "Tabby", "Tiger", "Moonpaw", "Fierce Fur", "Meowgic", "Lionheart", "Pawprint"];
+const ENDING = ["Power Quest", "Pounce Patrol", "Scratch Sprint", "Fur-Fueled Trial", "Kitty Gauntlet", "Tail-Twitch Challenge", "Meow Mode Mission", "Catnap Crusher", "Zoomie Circuit", "Nine-Lives Workout"];
+
+function hashText(t) {
+  return String(t || "").split("").reduce((s, c) => s + c.charCodeAt(0), 0);
+}
+
+export function catQuestName(seed = "Quest", index = 0) {
+  const base = hashText(seed) + index * 7;
+  return `${PREFIX[base % PREFIX.length]} ${ENDING[(base + index + String(seed).length) % ENDING.length]}`;
+}
+
+/* ------------------------------------------------------ goal-plan builder -- */
+
+export function inferFocus(goalText) {
+  const t = String(goalText || "").toLowerCase();
+  if (/mobility|flexib|stretch|recovery|pain|posture|rest/.test(t)) return "mobility";
+  if (/cardio|condition|stamina|endur|fat|lose|weight|sweat/.test(t)) return "conditioning";
+  if (/muscle|hypertroph|size|tone|glute|arms|shoulder|chest/.test(t)) return "muscle";
+  return "strength";
+}
+
+export function buildGoalPlan({ goalText, focus, days, intensity }) {
+  const resolved = focus === "auto" ? inferFocus(goalText) : focus;
+  const templates = GOAL_TEMPLATES[resolved] || GOAL_TEMPLATES.strength;
+  const safeDays = Math.max(1, Math.min(Number(days) || 3, 5));
+  const setChange = intensity === "gentle" ? -1 : intensity === "spicy" ? 1 : 0;
+  const xpBase = resolved === "mobility" ? 10 : resolved === "conditioning" ? 25 : 30;
+  const xpInt = intensity === "gentle" ? 5 : intensity === "spicy" ? 25 : 15;
+  const fishBonus = intensity === "gentle" ? 1 : intensity === "spicy" ? 3 : 2;
+  const focusLabel = (GOAL_FOCUS_OPTIONS.find((f) => f.id === resolved) || {}).label || "Strength";
+  const goal = String(goalText || "").trim();
+
+  return Array.from({ length: safeDays }).map((_, i) => {
+    const tpl = templates[i % templates.length];
+    return {
+      id: uid(),
+      name: catQuestName(`AI ${goal || focusLabel} ${tpl.title} ${intensity}`, i),
+      sourceTitle: goal ? `Goal: ${goal.slice(0, 72)}` : `${focusLabel} goal`,
+      theme: tpl.theme,
+      questDifficulty: "ai",
+      questXpBonus: xpBase + xpInt + i * 3,
+      questFishBonus: fishBonus,
+      goalFocus: resolved,
+      exercises: tpl.exercises.map((e) => ({
+        id: uid(), name: e[0],
+        targetSets: Math.max(Number(e[1]) + setChange, 1),
+        targetReps: String(e[2]),
+      })),
+    };
+  });
+}
+
+/* ----------------------------------------------------------- daily quests -- */
+
+function pickRandom(items) { return items[Math.floor(Math.random() * items.length)]; }
+
+export function createDailyQuests() {
+  return QUEST_TYPES.map((type) => {
+    const picked = pickRandom(QUEST_POOLS[type.id]);
+    return {
+      id: uid(),
+      title: catQuestName(`${picked.title} daily`, hashText(picked.title)),
+      difficulty: type.id,
+      difficultyLabel: type.label,
+      tagline: type.tagline,
+      theme: picked.theme,
+      questXpBonus: type.xpBonus,
+      questFishBonus: type.fishBonus,
+      dailyQuest: true,
+      exercises: picked.exercises.map((e) => ({
+        id: uid(), name: e[0], targetSets: e[1], targetReps: e[2],
+      })),
+    };
+  });
+}
+
+export function questOptionsFromTypes() {
+  return createDailyQuests().map((q) => ({ ...q, dailyQuest: false }));
+}
+
+export function dailyExpired(generatedAt) {
+  if (!generatedAt) return true;
+  return Date.now() - new Date(generatedAt).getTime() >= 24 * 60 * 60 * 1000;
+}
+
+/* ----------------------------------------------------------------- utils -- */
+
+export function uid() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+}
+
+export function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function daysBetween(a, b) {
+  return Math.round((new Date(`${b}T00:00:00`) - new Date(`${a}T00:00:00`)) / 86400000);
+}
+
+/* --------------------------------------------------- lightweight importer -- */
+// Parses pasted text like "Squat 4x8" / "3 sets of 12 Push-ups" into a workout.
+
+export function parseWorkoutPaste(text) {
+  const lines = String(text || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  let name = "";
+  const exercises = [];
+  for (const line of lines) {
+    const m = line.match(/(\d+)\s*(?:sets?|x)\s*(?:of\s*)?([\d\-]+(?:\s*\w+)?|max)?/i);
+    if (!m) {
+      if (!name && !/\d/.test(line)) name = line.replace(/[:#*]/g, "").trim();
+      continue;
+    }
+    const sets = Math.max(parseInt(m[1], 10) || 1, 1);
+    const reps = (m[2] || "").trim();
+    let exName = line
+      .replace(/(\d+)\s*(?:sets?|x)\s*(?:of\s*)?([\d\-]+(?:\s*\w+)?|max)?/i, "")
+      .replace(/^[-*•\d.)\s]+/, "")
+      .replace(/\b(reps?|of)\b/gi, "")
+      .replace(/[:#*]/g, "")
+      .trim();
+    if (!exName) exName = "Exercise";
+    exName = exName.charAt(0).toUpperCase() + exName.slice(1);
+    exercises.push({ id: uid(), name: exName, targetSets: sets, targetReps: reps });
+  }
+  if (!exercises.length) return null;
+  return {
+    id: uid(),
+    name: name ? name.slice(0, 60) : catQuestName(text, exercises.length),
+    customQuest: true,
+    exercises,
+  };
+}
